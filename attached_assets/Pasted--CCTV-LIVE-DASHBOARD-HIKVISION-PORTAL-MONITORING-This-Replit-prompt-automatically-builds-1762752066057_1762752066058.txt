@@ -1,0 +1,99 @@
+"""
+👁 CCTV LIVE DASHBOARD (HIKVISION PORTAL MONITORING)
+
+This Replit prompt automatically builds a Flask-based dashboard that:
+✅ Monitors Hikvision devices (via your Hik-Connect credentials)
+✅ Shows live online/offline status
+✅ Sends email alerts when devices go offline or back online
+✅ Lets users schedule daily/weekly email reports
+✅ Generates and emails PDF reports (with color-coded statuses)
+✅ Allows manual report download
+✅ Stores device data in SQLite
+✅ Runs automatically using APScheduler
+
+Instructions:
+1️⃣ Create a new Replit (Python)
+2️⃣ Paste this entire code block into main.py and click "Run"
+3️⃣ Replit will generate the full project files
+4️⃣ Once created, open the generated ZIP → Import that ZIP into a new Replit project
+5️⃣ Add your credentials in Secrets (see below)
+"""
+
+import os, textwrap, zipfile, shutil
+
+proj_dir = "cctv-dashboard-replit"
+if os.path.exists(proj_dir):
+    shutil.rmtree(proj_dir)
+os.makedirs(f"{proj_dir}/templates", exist_ok=True)
+os.makedirs(f"{proj_dir}/static", exist_ok=True)
+
+def write(path, content):
+    full = f"{proj_dir}/{path}"
+    os.makedirs(os.path.dirname(full), exist_ok=True)
+    with open(full, "w", encoding="utf-8") as f:
+        f.write(content)
+
+# === Step 1: Core metadata & dependencies ===
+write("requirements.txt", """Flask==3.0.0
+APScheduler==3.10.4
+requests==2.32.3
+python-dotenv==1.0.1
+pandas==2.2.3
+reportlab==4.2.5
+SQLAlchemy==2.0.36
+gunicorn==23.0.0
+""")
+
+write(".replit", 'run = "python -m gunicorn -w 1 -k gthread -b 0.0.0.0:8000 main:app"\nlanguage = "python3"\n')
+write("replit.nix", """{ pkgs }: { deps = [ pkgs.python311 pkgs.python311Packages.pip ]; }""")
+
+write("README.md", textwrap.dedent("""
+# CCTV Live Dashboard (Hikvision)
+Monitor Hikvision devices online/offline using your own dashboard.
+
+## Features
+- Live online/offline dashboard
+- Email alerts when devices go offline or back online
+- Automatic PDF reports (daily/weekly)
+- Manual report download
+- Upload Excel/CSV device list
+- SQLite database for persistence
+
+## Setup in Replit
+1. Upload this ZIP (created after running this script).
+2. Go to **Secrets** and add:
+   - HIK_ACCOUNT = your Hikvision username
+   - HIK_PASSWORD = your Hikvision password
+   - SMTP_SERVER = smtp.yourdomain.com
+   - SMTP_PORT = 465 or 587
+   - SMTP_USER = sender@yourdomain.com
+   - SMTP_PASSWORD = your-smtp-password
+   - ALERT_TO = you@example.com,team@example.com
+   - ALERT_CC = optional@example.com
+   - TIMEZONE = Asia/Kolkata
+   - POLL_MINUTES = 5
+3. Click **Run** → Open Web View.
+""").strip()+"\n")
+
+# === Step 2: Core logic files ===
+write("hik_client.py", """<PLACEHOLDER FOR HIKVISION LOGIN + DEVICE FETCH LOGIC>""")
+write("models.py", """<SQLALCHEMY MODELS FOR DEVICES, EVENTS, SCHEDULES>""")
+write("mailer.py", """<SMTP MAIL SENDER FUNCTION>""")
+write("report.py", """<PDF REPORT GENERATOR USING REPORTLAB>""")
+write("scheduler.py", """<APSCHEDULER JOB LOADER AND POLLING INTERVAL CONFIG>""")
+write("main.py", """<FLASK MAIN APP + API ROUTES FOR UPLOAD, DEVICES, REPORTS>""")
+
+# === Step 3: HTML/JS/CSS frontend ===
+write("templates/index.html", """<FULL HTML DASHBOARD TEMPLATE>""")
+write("static/styles.css", """<CSS FOR DARK MODE UI>""")
+write("static/app.js", """<FRONTEND JS FOR LIVE REFRESH, UPLOAD, SCHEDULE, DOWNLOAD>""")
+
+# === Step 4: Zip project ===
+zip_path = "cctv-dashboard-replit.zip"
+with zipfile.ZipFile(zip_path, "w", zipfile.ZIP_DEFLATED) as z:
+    for root, _, files in os.walk(proj_dir):
+        for fn in files:
+            full = os.path.join(root, fn)
+            z.write(full, arcname=os.path.relpath(full, proj_dir))
+print(f"✅ Project packaged: {zip_path}")
+print("Now download the ZIP from your Replit 'Files' panel and import it into a new Replit.")
