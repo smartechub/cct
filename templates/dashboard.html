@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CCTV Live Dashboard</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎥 CCTV Live Dashboard (Hik-Connect)</h1>
+            <div class="header-stats">
+                <span class="stat online">Online: <strong id="online-count">0</strong></span>
+                <span class="stat offline">Offline: <strong id="offline-count">0</strong></span>
+                <span class="stat total">Total: <strong id="total-count">0</strong></span>
+            </div>
+        </header>
+
+        <div class="controls">
+            <div class="control-group">
+                <button onclick="uploadFile()" class="btn btn-primary">📤 Upload Device List</button>
+                <input type="file" id="file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileUpload()">
+                <button onclick="checkNow()" class="btn btn-warning">🔄 Check Now</button>
+                <button onclick="reportNow()" class="btn btn-success">📊 Generate Report</button>
+                <button onclick="showScheduleModal()" class="btn btn-info">⏰ Schedule Reports</button>
+            </div>
+        </div>
+
+        <div class="schedule-info" id="schedule-info" style="display:none">
+            <p>📅 <strong>Current Schedule:</strong> <span id="schedule-text"></span></p>
+        </div>
+
+        <div class="devices-table">
+            <table id="devices-table">
+                <thead>
+                    <tr>
+                        <th>Status</th>
+                        <th>Branch Name</th>
+                        <th>Serial Number</th>
+                        <th>Remark</th>
+                        <th>Last Checked</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="devices-tbody">
+                    {% for device in devices %}
+                    <tr data-serial="{{ device.serial_number }}">
+                        <td class="status-cell">
+                            {% if device.is_online %}
+                            <span class="status-badge online">🟢 Online</span>
+                            {% else %}
+                            <span class="status-badge offline">🔴 Offline</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ device.branch_name }}</td>
+                        <td>{{ device.serial_number }}</td>
+                        <td>{{ device.remark }}</td>
+                        <td>{{ device.last_checked or 'Never' }}</td>
+                        <td>
+                            <button onclick="deleteDevice('{{ device.serial_number }}')" class="btn-delete">🗑️</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div id="schedule-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeScheduleModal()">&times;</span>
+            <h2>Schedule Reports</h2>
+            <form id="schedule-form" onsubmit="saveSchedule(event)">
+                <div class="form-group">
+                    <label for="frequency">Frequency:</label>
+                    <select id="frequency" name="frequency" required onchange="toggleDayOfWeek()">
+                        <option value="">-- Select --</option>
+                        <option value="daily">Daily</option>
+                        <option value="weekly">Weekly</option>
+                    </select>
+                </div>
+                
+                <div class="form-group" id="day-of-week-group" style="display:none">
+                    <label for="day-of-week">Day of Week:</label>
+                    <select id="day-of-week" name="day_of_week">
+                        <option value="0">Monday</option>
+                        <option value="1">Tuesday</option>
+                        <option value="2">Wednesday</option>
+                        <option value="3">Thursday</option>
+                        <option value="4">Friday</option>
+                        <option value="5">Saturday</option>
+                        <option value="6">Sunday</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="time">Time:</label>
+                    <input type="time" id="time" name="time" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Save Schedule</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="notification" class="notification"></div>
+
+    <script src="/static/js/app.js"></script>
+    <script>
+        {% if schedule %}
+        updateScheduleDisplay({{ schedule | tojson }});
+        {% endif %}
+        updateStats();
+    </script>
+</body>
+</html>
