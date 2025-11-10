@@ -235,6 +235,16 @@ window.onclick = function(event) {
     }
 }
 
+fetch('/api/status')
+    .then(response => response.json())
+    .then(status => {
+        const warning = document.getElementById('credentials-warning');
+        if (!status.credentials_configured && warning) {
+            warning.style.display = 'block';
+        }
+    })
+    .catch(error => console.error('Error checking status:', error));
+
 setInterval(() => {
     fetch('/api/devices')
         .then(response => response.json())

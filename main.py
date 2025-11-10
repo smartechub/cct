@@ -37,8 +37,23 @@ def init_clients():
     hik_account = os.getenv('HIK_ACCOUNT')
     hik_password = os.getenv('HIK_PASSWORD')
     
+    print("="*80)
+    print("CCTV Dashboard - Initialization")
+    print("="*80)
+    
     if hik_account and hik_password:
-        hik_client = HikConnectClient(hik_account, hik_password)
+        print("✓ Hik-Connect credentials found")
+        try:
+            hik_client = HikConnectClient(hik_account, hik_password)
+            print("✓ Hik-Connect client initialized successfully")
+        except Exception as e:
+            print(f"✗ Hik-Connect client initialization failed: {e}")
+    else:
+        print("✗ Hik-Connect credentials not configured!")
+        print("  Please add the following secrets in Replit:")
+        print("  - HIK_ACCOUNT: Your Hik-Connect username")
+        print("  - HIK_PASSWORD: Your Hik-Connect password")
+        print("  Then restart the app.")
     
     smtp_server = os.getenv('SMTP_SERVER')
     smtp_port = os.getenv('SMTP_PORT', '587')
@@ -48,6 +63,7 @@ def init_clients():
     alert_cc = os.getenv('ALERT_CC', '')
     
     if smtp_server and smtp_user and smtp_password:
+        print("✓ Email configuration found")
         email_sender = EmailSender(
             smtp_server,
             int(smtp_port),
@@ -56,8 +72,14 @@ def init_clients():
             alert_to.split(',') if alert_to else [],
             alert_cc.split(',') if alert_cc else []
         )
+        print("✓ Email sender initialized")
+    else:
+        print("✗ Email configuration incomplete")
+        print("  Email alerts and reports will not be sent")
     
     report_gen = ReportGenerator()
+    print("✓ Report generator initialized")
+    print("="*80)
 
 def check_devices():
     global device_status_cache
@@ -114,6 +136,22 @@ def get_devices():
     devices = db.get_all_devices()
     return jsonify(devices)
 
+@app.route('/api/status', methods=['GET'])
+def get_status():
+    hik_account = os.getenv('HIK_ACCOUNT')
+    hik_password = os.getenv('HIK_PASSWORD')
+    smtp_server = os.getenv('SMTP_SERVER')
+    
+    return jsonify({
+        'hik_client_initialized': hik_client is not None,
+        'email_sender_initialized': email_sender is not None,
+        'credentials_configured': bool(hik_account and hik_password),
+        'smtp_configured': bool(smtp_server),
+        'hik_account': 'Set' if hik_account else 'Not set',
+        'hik_password': 'Set' if hik_password else 'Not set',
+        'smtp_server': smtp_server or 'Not set'
+    })
+
 @app.route('/api/upload', methods=['POST'])
 def upload_devices():
     if 'file' not in request.files:
@@ -150,7 +188,16 @@ def upload_devices():
 @app.route('/api/sync-devices', methods=['POST'])
 def sync_devices():
     if not hik_client:
-        return jsonify({'error': 'Hik-Connect client not initialized. Please check your credentials.'}), 500
+        return jsonify({
+            'error': 'Hik-Connect credentials not configured',
+            'message': 'Please add HIK_ACCOUNT and HIK_PASSWORD to Replit Secrets and restart the app.',
+            'instructions': [
+                '1. Click "Secrets" in the left sidebar (lock icon)',
+                '2. Add HIK_ACCOUNT with your Hik-Connect username',
+                '3. Add HIK_PASSWORD with your Hik-Connect password',
+                '4. Click "Stop" then "Run" to restart the app'
+            ]
+        }), 400
     
     try:
         api_devices = hik_client.get_device_list()
@@ -160,7 +207,7 @@ def sync_devices():
         
         count = 0
         for device in api_devices:
-            serial = device.get('deviceSerial', '')
+            serial = device.get('subSerial', device.get('deviceSerial', ''))
             name = device.get('name', device.get('deviceName', 'Unknown'))
             device_type = device.get('deviceType', '')
             
@@ -174,6 +221,7 @@ def sync_devices():
         
         return jsonify({'message': f'Successfully synced {count} devices from Hik-Connect API'})
     except Exception as e:
+        traceback.print_exc()
         return jsonify({'error': f'Sync failed: {str(e)}'}), 500
 
 @app.route('/api/check-now', methods=['POST'])

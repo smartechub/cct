@@ -136,6 +136,38 @@ header h1 {
     border-left: 4px solid #17a2b8;
 }
 
+.warning-banner {
+    background: #fff3cd;
+    border: 2px solid #ffc107;
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 20px;
+    color: #856404;
+}
+
+.warning-banner h3 {
+    color: #856404;
+    margin-bottom: 10px;
+}
+
+.warning-banner ol {
+    margin-left: 20px;
+    text-align: left;
+}
+
+.warning-banner ul {
+    margin-left: 20px;
+    margin-top: 5px;
+}
+
+.warning-banner code {
+    background: #f8f9fa;
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-family: monospace;
+    color: #d63384;
+}
+
 .devices-table {
     overflow-x: auto;
 }

@@ -32,6 +32,22 @@
             <p>📅 <strong>Current Schedule:</strong> <span id="schedule-text"></span></p>
         </div>
 
+        <div class="warning-banner" id="credentials-warning" style="display:none">
+            <h3>⚠️ Credentials Not Configured</h3>
+            <p>Your Hik-Connect credentials are not set up yet. Please follow these steps:</p>
+            <ol>
+                <li>Click <strong>"Secrets"</strong> in the left sidebar (🔒 lock icon)</li>
+                <li>Click <strong>"New Secret"</strong> and add:
+                    <ul>
+                        <li><code>HIK_ACCOUNT</code> = Your Hik-Connect username</li>
+                        <li><code>HIK_PASSWORD</code> = Your Hik-Connect password</li>
+                        <li><code>SMTP_SERVER</code>, <code>SMTP_PORT</code>, <code>SMTP_USER</code>, <code>SMTP_PASSWORD</code>, <code>ALERT_TO</code> for email alerts</li>
+                    </ul>
+                </li>
+                <li>After adding secrets, click <strong>"Stop"</strong> then <strong>"Run"</strong> to restart the app</li>
+            </ol>
+        </div>
+
         <div class="devices-table">
             <table id="devices-table">
                 <thead>
