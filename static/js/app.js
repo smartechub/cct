@@ -28,6 +28,30 @@ function updateStats() {
     document.getElementById('total-count').textContent = rows.length;
 }
 
+async function syncDevices() {
+    if (!confirm('This will fetch all devices from your Hik-Connect account and add them to the dashboard. Continue?')) {
+        return;
+    }
+    
+    try {
+        showNotification('Syncing devices from Hik-Connect...', 'success');
+        const response = await fetch('/api/sync-devices', {
+            method: 'POST'
+        });
+        
+        const data = await response.json();
+        
+        if (response.ok) {
+            showNotification(data.message, 'success');
+            setTimeout(() => location.reload(), 2000);
+        } else {
+            showNotification(data.error || 'Sync failed', 'error');
+        }
+    } catch (error) {
+        showNotification('Sync failed: ' + error.message, 'error');
+    }
+}
+
 function uploadFile() {
     document.getElementById('file-input').click();
 }

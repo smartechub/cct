@@ -19,6 +19,7 @@
 
         <div class="controls">
             <div class="control-group">
+                <button onclick="syncDevices()" class="btn btn-sync">🔗 Sync from Hik-Connect</button>
                 <button onclick="uploadFile()" class="btn btn-primary">📤 Upload Device List</button>
                 <input type="file" id="file-input" accept=".xlsx,.xls,.csv" style="display:none" onchange="handleFileUpload()">
                 <button onclick="checkNow()" class="btn btn-warning">🔄 Check Now</button>

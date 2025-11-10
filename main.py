@@ -147,6 +147,35 @@ def upload_devices():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+@app.route('/api/sync-devices', methods=['POST'])
+def sync_devices():
+    if not hik_client:
+        return jsonify({'error': 'Hik-Connect client not initialized. Please check your credentials.'}), 500
+    
+    try:
+        api_devices = hik_client.get_device_list()
+        
+        if not api_devices:
+            return jsonify({'error': 'No devices found in Hik-Connect account'}), 404
+        
+        count = 0
+        for device in api_devices:
+            serial = device.get('deviceSerial', '')
+            name = device.get('name', device.get('deviceName', 'Unknown'))
+            device_type = device.get('deviceType', '')
+            
+            if serial:
+                db.add_device(
+                    branch_name=name,
+                    serial_number=serial,
+                    remark=device_type
+                )
+                count += 1
+        
+        return jsonify({'message': f'Successfully synced {count} devices from Hik-Connect API'})
+    except Exception as e:
+        return jsonify({'error': f'Sync failed: {str(e)}'}), 500
+
 @app.route('/api/check-now', methods=['POST'])
 def check_now():
     try:

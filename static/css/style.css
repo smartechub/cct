@@ -108,6 +108,11 @@ header h1 {
     color: white;
 }
 
+.btn-sync {
+    background: #6f42c1;
+    color: white;
+}
+
 .btn-delete {
     background: #dc3545;
     color: white;
